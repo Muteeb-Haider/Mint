@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+backend/build/
+!backend/gradle/wrapper/gradle-wrapper.jar
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Env
+.env
+*.env.local
+
+# Logs
+*.log
+
+# k6
+load-tests/results/

@@ -1,0 +1,40 @@
+# Local development stack. Currently: Postgres + the backend API.
+# Kafka, Redis, and the observability stack (Prometheus/Grafana) are a
+# planned next phase — see docs/ROADMAP.md — and intentionally not wired in
+# here yet, so this compose file only claims what actually runs.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mint
+      POSTGRES_USER: mint
+      POSTGRES_PASSWORD: mint
+    ports:
+      - "5432:5432"
+    volumes:
+      - mint-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mint -d mint"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MINT_DB_URL: jdbc:postgresql://postgres:5432/mint
+      MINT_DB_USER: mint
+      MINT_DB_PASSWORD: mint
+      # Unset by default so a fresh `docker compose up` works with no extra
+      # setup — see ApiKeyAuthFilter's Javadoc. Set this to require callers
+      # to send a matching X-API-Key header.
+      MINT_SECURITY_API_KEY: ""
+    ports:
+      - "8080:8080"
+
+volumes:
+  mint-postgres-data:
